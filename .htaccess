@@ -1,0 +1,25 @@
+Options -Indexes
+DirectoryIndex index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 禁止直接访问程序目录
+  RewriteRule ^(app|config|views|routes|core|vendor|store)(/|$) - [F,L]
+
+  # 真实文件和目录直接访问；其余交给干净 URL 路由器
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ router.php [L,QSA]
+</IfModule>
+
+# 兜底：禁止下载数据库与日志
+<FilesMatch "\.(sqlite|sqlite3|db|log)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+  </IfModule>
+</FilesMatch>
